@@ -1,0 +1,50 @@
+[project]
+name = "mapin-classifier"
+version = "1.0.0"
+description = "Professional Swin Transformer V2 Image Classifier with Gradio Interface"
+readme = "README.md"
+requires-python = ">=3.9,<3.14"
+license = {text = "MIT"}
+authors = [
+    {name = "Mapin Team"}
+]
+keywords = ["machine-learning", "deep-learning", "image-classification", "gradio", "swin-transformer"]
+
+dependencies = [
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "timm>=1.0.0",
+    "Pillow>=10.1.0",
+    "opencv-python>=4.9.0.80",
+    "gradio>=4.13.0",
+    "numpy>=1.26.0",
+    "PyYAML>=6.0.1",
+    "python-dotenv>=1.0.0",
+    "loguru>=0.7.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.3",
+    "black>=23.12.1",
+    "ruff>=0.1.9",
+    "mypy>=1.8.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 100
+target-version = ['py39', 'py310', 'py311']
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false

@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  mapin-classifier:
+    build: .
+    container_name: mapin-classifier
+    ports:
+      - "7860:7860"
+    volumes:
+      # Mount model directory
+      - ./models:/app/models:ro
+      # Mount logs directory
+      - ./logs:/app/logs
+      # Mount config for easy updates
+      - ./config:/app/config:ro
+    environment:
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - GRADIO_SERVER_PORT=7860
+      - DEVICE=auto
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
