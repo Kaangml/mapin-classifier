@@ -1,11 +1,9 @@
-version: '3.8'
-
 services:
   mapin-classifier:
     build: .
     container_name: mapin-classifier
-    ports:
-      - "7860:7860"
+    # do NOT bind the internal app port to the host directly to avoid port collisions
+    # the app exposes port 7860 inside the compose network; nginx will proxy to it
     volumes:
       # Mount model directory
       - ./models:/app/models:ro
@@ -26,3 +24,15 @@ services:
         reservations:
           cpus: '2'
           memory: 2G
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: mapin-nginx
+    ports:
+      # host port can be configured via .env (NGINX_HOST_PORT). Default: 8080
+      - "${NGINX_HOST_PORT:-8080}:80"
+    depends_on:
+      - mapin-classifier
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped

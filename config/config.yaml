@@ -25,7 +25,7 @@ inference:
   
 # Gradio Interface Settings
 gradio:
-  title: "Mapin Image Classifier - Swin Transformer V2"
+  title: "Mapin AI Research Team"
   description: |
     Upload one or multiple images for classification. 
     The model will predict each image individually and provide average probabilities.

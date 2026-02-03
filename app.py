@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 import gradio as gr
 from loguru import logger
+import os
+import numpy as np
 
 from config_loader import get_config
 from model import ModelInference
@@ -109,18 +111,33 @@ class MapinClassifierApp:
         try:
             # Handle single file vs multiple files
             if files is None:
-                return "No images uploaded", {}, "Please upload at least one image"
-            
+                return [], "No images uploaded", {}, []
+
             # Convert to list if single file
             if not isinstance(files, list):
                 files = [files]
-            
+
             logger.info(f"Processing {len(files)} image(s)")
-            
-            # Get predictions
-            final_label, probs_dict, individual_results = self.model_inference.predict_batch(files)
-            
-            return final_label, probs_dict, individual_results
+
+            # Collect per-image predictions and probabilities
+            probs_list = []
+            gallery = []
+
+            for f in files:
+                gallery.append(f)
+                _, _, probs_arr = self.model_inference.predict_single(f)
+                probs_list.append(probs_arr)
+
+            # Average probabilities across inputs
+            avg_probs = np.mean(probs_list, axis=0)
+            final_idx = int(np.argmax(avg_probs))
+            final_label = self.model_inference.class_mapping.get(final_idx, f"Class_{final_idx}")
+            avg_probs_dict = {
+                self.model_inference.class_mapping.get(i, f"Class_{i}"): float(avg_probs[i])
+                for i in range(len(avg_probs))
+            }
+
+            return gallery, final_label, avg_probs_dict
             
         except Exception as e:
             logger.error(f"Prediction error: {e}")
@@ -139,21 +156,12 @@ class MapinClassifierApp:
                 file_count="multiple"
             ),
             outputs=[
-                gr.Label(
-                    num_top_classes=1,
-                    label="Final Prediction (Averaged)"
-                ),
-                gr.Label(
-                    num_top_classes=self.model_inference.num_classes,
-                    label="Average Probabilities"
-                ),
-                gr.Textbox(
-                    label="Individual Predictions",
-                    lines=10
-                )
+                gr.Gallery(label="Uploaded Images", columns=2),
+                gr.Label(num_top_classes=1, label="Final Prediction (Averaged)"),
+                gr.Label(num_top_classes=self.model_inference.num_classes, label="Average Probabilities")
             ],
-            title=gradio_config.get('title', 'Mapin Image Classifier'),
-            description=gradio_config.get('description', 'Upload images for classification'),
+            title=gradio_config.get('title', "Mapin AI Research Team"),
+            description=gradio_config.get('description', 'Upload images for classification with preview'),
             examples=self._get_examples(gradio_config.get('examples_dir')),
             analytics_enabled=False
         )
